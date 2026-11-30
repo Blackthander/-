@@ -215,6 +215,17 @@
 </div>
 
 <script>
+ const shanshenbuAudio = new Audio('./シャンシェンブー.mp3');
+const langzitiqiuAudio = new Audio('./ランヅーティーチョー.mp3');
+function playShanshenbu() {
+    shanshenbuAudio.currentTime = 0;
+    shanshenbuAudio.play();
+}
+
+function playLangzitiqiu() {
+    langzitiqiuAudio.currentTime = 0;
+    langzitiqiuAudio.play();
+}
 document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -289,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
       player.poseDirection = dir;
 
       addTextEffect("閃身歩！", player.x, player.y - 40, "#00e5ff", 18);
+     playShanshenbu();
 
       cars.forEach(car => {
         if (!car.kicked && !car.dodged && car.lane === player.lane - dir) {
@@ -312,6 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
     shakeTimer = 15;
 
     addTextEffect("浪子踢球！！", canvas.width / 2, canvas.height / 2, "#ff1744", 26);
+   playLangzitiqiu();
 
     let hitAny = false;
     cars.forEach(car => {
