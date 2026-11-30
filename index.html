@@ -482,7 +482,7 @@ ctx.restore();
 });
 effects.forEach(ef => {
 ctx.save();
-ctx.font = 900 ${ef.size}px sans-serif;
+ctx.font = `900 ${ef.size}px sans-serif`;
 ctx.textAlign = 'center';
 ctx.fillStyle = ef.color;
 ctx.strokeStyle = '#000';
@@ -581,9 +581,9 @@ triggerKick();
 document.getElementById('start-btn').addEventListener('click', startGame);
 document.getElementById('retry-btn').addEventListener('click', startGame);
 document.getElementById('share-btn').addEventListener('click', () => {
-const text = シャンシェンブーで車を避けて、ランヅーティーチョーで【${kickedCount}台】の車を吹っ飛ばした！（スコア: ${score}）\n#シャンシェンブー #ランヅーティーチョー;
+const text = `シャンシェンブーで車を避けて、ランヅーティーチョーで【${kickedCount}台】の車を吹っ飛ばした！（スコア: ${score}）\n#シャンシェンブー #ランヅーティーチョー`;
 const url = encodeURIComponent(window.location.href);
-window.open(https://twitter.com{encodeURIComponent(text)}&url=${url}, '_blank');
+window.open(`https://twitter.com{encodeURIComponent(text)}&url=${url}`, '_blank');
 });
 initGame();
 draw();
