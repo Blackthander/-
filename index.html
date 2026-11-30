@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>シャンシェンブーゲーム</title>
+<meta name="description" content="左右に避けて車をかわし、ゲージが溜まったら浪子踢球で蹴り飛ばせ！スマホ・pcで遊べる無料ブラウザゲーム。">
+<title>閃身歩＆浪子踢球〜避けて蹴り飛ばせ！無料ブラウザゲーム〜</title>
 <style>
   * {
     box-sizing: border-box;
@@ -592,9 +593,8 @@ triggerKick();
 document.getElementById('start-btn').addEventListener('click', startGame);
 document.getElementById('retry-btn').addEventListener('click', startGame);
 document.getElementById('share-btn').addEventListener('click', () => {
-const text = `シャンシェンブーで車を避けて、ランヅーティーチョーで【${kickedCount}台】の車を吹っ飛ばした！（スコア: ${score} \n#シャンシェンブー #ランヅーティーチョー`;
-const url = encodeURIComponent(window.location.href);
-window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`, '_blank');
+const text = `シャンシェンブーで車を避けて、ランヅーティーチョーで【${kickedCount}台】の車を吹っ飛ばした！（スコア: ${score}) \n https://blackthander.github.io/Shanshenbu-game/ \n#シャンシェンブー #ランヅーティーチョー #無料ゲーム #車を避けるゲーム`;
+window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
 });
 initGame();
 draw();
