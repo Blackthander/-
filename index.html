@@ -218,8 +218,8 @@
  const shanshenbuAudio = new Audio('./シャンシェンブー.mp3');
 const langzitiqiuAudio = new Audio('./ランヅーティーチョー.mp3');
 function playShanshenbu() {
-    //shanshenbuAudio.currentTime = 0;
-    shanshenbuAudio.play();
+    const audio = shanshenbuAudio.cloneNode();
+    audio.play();
 }
 
 function playLangzitiqiu() {
