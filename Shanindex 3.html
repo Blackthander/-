@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>シャンシェンブー＆ランヅーティーチョー</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  }
+  #game-container {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    max-height: 800px;
+    background-color: #333;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    z-index: 5;
+  }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .score-box {
+    font-size: 20px;
+  }
+  .gauge-container {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid #fff;
+    border-radius: 12px;
+    height: 24px;
+    margin-top: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  #gauge-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff9800, #ff1744);
+    transition: width 0.1s;
+  }
+  #gauge-text {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 2px;
+    font-size: 13px;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px #000;
+  }
+  #kick-btn {
+    pointer-events: auto;
+    display: none;
+    width: 90%;
+    margin: 0 auto 20px auto;
+    padding: 18px;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(45deg, #ff1744, #ff9100);
+    border: 4px solid #fff;
+    border-radius: 50px;
+    box-shadow: 0 6px 0 #b71c1c, 0 0 20px #ff1744;
+    cursor: pointer;
+    animation: pulse 0.6s infinite alternate;
+  }
+  #kick-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #b71c1c;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+  .screen-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    pointer-events: auto;
+    z-index: 10;
+  }
+  h1 {
+    font-size: 26px;
+    color: #ffeb3b;
+    text-shadow: 3px 3px 0 #d32f2f;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    color: #eee;
+  }
+  .btn {
+    padding: 16px 36px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    background: #2196f3;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    margin: 8px;
+    box-shadow: 0 4px 0 #0d47a1;
+  }
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0d47a1;
+  }
+  .btn-share {
+    background: #000;
+    border: 1px solid #555;
+    box-shadow: 0 4px 0 #333;
+  }
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="ui-layer">
+    <div>
+      <div class="hud-top">
+        <div class="score-box">SCORE: <span id="score">0</span></div>
+        <div class="score-box">吹っ飛ばし: <span id="kicked-count">0</span>台</div>
+      </div>
+      <div class="gauge-container">
+        <div id="gauge-bar"></div>
+        <div id="gauge-text">ランヅーティーチョー 0%</div>
+      </div>
+    </div>
+
+    <button id="kick-btn" type="button">🔥 ランヅーティーチョー！ 🔥</button>
+  </div>
+
+  <!-- タイトル画面 -->
+  <div id="start-screen" class="screen-overlay">
+    <h1>閃身歩＆浪子踢球<br><span style="font-size:16px; color:#fff;">〜シャンシェンブーで避けて蹴り飛ばせ〜</span></h1>
+    <p>
+      【操作方法】<br>
+      画面の <b>左タップ / 右タップ</b> で<br>
+      「シャンシェンブー（閃身歩）」！<br><br>
+      ギリギリで避けるとゲージ急上昇！<br>
+      100%溜まったら必殺の<br>
+      <b>「ランヅーティーチョー（浪子踢球）」</b>で<br>
+      車をすべて吹っ飛ばせ！
+    </p>
+    <button class="btn" id="start-btn" type="button">ゲームスタート</button>
+  </div>
+
+  <!-- ゲームオーバー画面 -->
+  <div id="gameover-screen" class="screen-overlay hidden">
+    <h1 style="color:#ff5252;">交通事故！</h1>
+    <p style="font-size:18px;">
+      最終スコア: <b id="final-score" style="color:#ffeb3b; font-size:24px;">0</b><br>
+      吹っ飛ばした車: <b id="final-kicked" style="color:#ff9800;">0</b> 台
+    </p>
+    <button class="btn" id="retry-btn" type="button">もう一回遊ぶ</button>
+    <button class="btn btn-share" id="share-btn" type="button">𝕏 で結果をポスト</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('game-container');
+
+  const scoreEl = document.getElementById('score');
+  const kickedEl = document.getElementById('kicked-count');
+  const gaugeBar = document.getElementById('gauge-bar');
+  const gaugeText = document.getElementById('gauge-text');
+  const kickBtn = document.getElementById('kick-btn');
+  const startScreen = document.getElementById('start-screen');
+  const gameoverScreen = document.getElementById('gameover-screen');
+
+  function resize() {
+    canvas.width = container.clientWidth || 360;
+    canvas.height = container.clientHeight || 640;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let isPlaying = false;
+  let score = 0;
+  let kickedCount = 0;
+  let gauge = 0;
+  let roadOffset = 0;
+  let baseSpeed = 6;
+  let spawnTimer = 0;
+  let shakeTimer = 0;
+
+  const LANE_COUNT = 3;
+  let player = {
+    lane: 1,
+    x: 0,
+    y: 0,
+    width: 44,
+    height: 44,
+    poseTimer: 0,
+    poseDirection: 0
+  };
+
+  let cars = [];
+  let effects = [];
+
+  function getLaneX(laneIndex) {
+    const laneWidth = canvas.width / LANE_COUNT;
+    return laneWidth * laneIndex + laneWidth / 2;
+  }
+
+  function initGame() {
+    resize();
+    score = 0;
+    kickedCount = 0;
+    gauge = 0;
+    baseSpeed = 6;
+    spawnTimer = 0;
+    cars = [];
+    effects = [];
+    player.lane = 1;
+    player.x = getLaneX(1);
+    player.y = canvas.height - 150;
+    player.poseTimer = 0;
+    player.poseDirection = 0;
+    updateUI();
+  }
+
+  function movePlayer(dir) {
+    if (!isPlaying) return;
+    const nextLane = player.lane + dir;
+    if (nextLane >= 0 && nextLane < LANE_COUNT) {
+      player.lane = nextLane;
+      player.poseTimer = 20;
+      player.poseDirection = dir;
+
+      addTextEffect("シャンシェンブー！", player.x, player.y - 40, "#00e5ff", 18);
+
+      cars.forEach(car => {
+        if (!car.kicked && !car.dodged && car.lane === player.lane - dir) {
+          const dist = Math.abs(car.y - player.y);
+          if (dist < 140) {
+            car.dodged = true;
+            addGauge(35);
+            score += 300;
+            addTextEffect("ジャスト回避!! +35%", player.x, player.y - 70, "#ffeb3b", 22);
+          }
+        }
+      });
+    }
+  }
+
+  function triggerKick() {
+    if (!isPlaying || gauge < 100) return;
+    gauge = 0;
+    player.poseTimer = 35;
+    player.poseDirection = 2;
+    shakeTimer = 15;
+
+    addTextEffect("ランヅーティーチョー！！", canvas.width / 2, canvas.height / 2, "#ff1744", 26);
+
+    let hitAny = false;
+    cars.forEach(car => {
+      if (!car.kicked && car.y > -50 && car.y < canvas.height) {
+        car.kicked = true;
+        car.vx = (Math.random() - 0.5) * 25;
+        car.vy = -20 - Math.random() * 15;
+        car.vRot = (Math.random() - 0.5) * 0.5;
+        kickedCount++;
+        score += 500;
+        hitAny = true;
+      }
+    });
+
+    if (!hitAny) {
+      score += 100;
+    }
+    updateUI();
+  }
+
+  function addGauge(amount) {
+    gauge = Math.min(100, gauge + amount);
+    updateUI();
+  }
+
+  function addTextEffect(text, x, y, color, size) {
+    effects.push({
+      text, x, y, color, size,
+      life: 40,
+      vy: -1.5
+    });
+  }
+
+  function updateUI() {
+    scoreEl.textContent = score;
+    kickedEl.textContent = kickedCount;
+    gaugeBar.style.width = gauge + '%';
+    if (gauge >= 100) {
+      gaugeText.textContent = "MAX!! タップで発動!!";
+      kickBtn.style.display = 'block';
+    } else {
+      gaugeText.textContent = `ランヅーティーチョー ${Math.floor(gauge)}%`;
+      kickBtn.style.display = 'none';
+    }
+  }
+
+  function spawnCar() {
+    const lane = Math.floor(Math.random() * LANE_COUNT);
+    const recentCars = cars.filter(c => !c.kicked && c.y < 120);
+    if (recentCars.length >= 2) return;
+
+    const colors = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00'];
+    cars.push({
+      lane: lane,
+      x: getLaneX(lane),
+      y: -100,
+      width: 56,
+      height: 95,
+      speed: baseSpeed + Math.random() * 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      dodged: false,
+      kicked: false,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      vRot: 0
+    });
+  }
+
+  function update() {
+    if (!isPlaying) return;
+
+    baseSpeed += 0.002;
+    roadOffset = (roadOffset + baseSpeed) % 40;
+
+    const targetX = getLaneX(player.lane);
+    player.x += (targetX - player.x) * 0.35;
+    player.y = canvas.height - 150;
+
+    if (player.poseTimer > 0) player.poseTimer--;
+    if (shakeTimer > 0) shakeTimer--;
+
+    spawnTimer--;
+    if (spawnTimer <= 0) {
+      spawnCar();
+      spawnTimer = Math.max(22, 55 - Math.floor(score / 400));
+    }
+
+    for (let i = cars.length - 1; i >= 0; i--) {
+      let c = cars[i];
+
+      if (c.kicked) {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.6;
+        c.rot += c.vRot;
+        if (c.y > canvas.height + 200) {
+          cars.splice(i, 1);
+        }
+continue;
+}
+c.y += c.speed;
+if (!c.dodged && c.y > player.y + player.height) {
+c.dodged = true;
+addGauge(15);
+score += 100;
+updateUI();
+}
+const hitW = (player.width + c.width) * 0.38;
+const hitH = (player.height + c.height) * 0.4;
+if (Math.abs(player.x - c.x) < hitW && Math.abs(player.y - c.y) < hitH) {
+gameOver();
+return;
+}
+if (c.y > canvas.height + 120) {
+cars.splice(i, 1);
+}
+}
+for (let i = effects.length - 1; i >= 0; i--) {
+let ef = effects[i];
+ef.y += ef.vy;
+ef.life--;
+if (ef.life <= 0) effects.splice(i, 1);
+}
+}
+function draw() {
+ctx.save();
+if (shakeTimer > 0) {
+const dx = (Math.random() - 0.5) * 14;
+const dy = (Math.random() - 0.5) * 14;
+ctx.translate(dx, dy);
+}
+ctx.fillStyle = '#2c2c2c';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+// 修正箇所：破線の間隔を配列で指定
+ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+ctx.lineWidth = 4;
+ctx.setLineDash([20, 20]);
+ctx.lineDashOffset = -roadOffset;
+for (let i = 1; i < LANE_COUNT; i++) {
+const x = (canvas.width / LANE_COUNT) * i;
+ctx.beginPath();
+ctx.moveTo(x, 0);
+ctx.lineTo(x, canvas.height);
+ctx.stroke();
+}
+ctx.setLineDash([]);
+drawPlayer();
+cars.forEach(c => {
+ctx.save();
+ctx.translate(c.x, c.y);
+ctx.rotate(c.rot);
+ctx.fillStyle = c.color;
+ctx.beginPath();
+if (ctx.roundRect) {
+ctx.roundRect(-c.width/2, -c.height/2, c.width, c.height, 10);
+} else {
+ctx.rect(-c.width/2, -c.height/2, c.width, c.height);
+}
+ctx.fill();
+ctx.fillStyle = '#222';
+ctx.fillRect(-c.width/2 + 6, 10, c.width - 12, 22);
+ctx.fillStyle = '#fff59d';
+ctx.fillRect(-c.width/2 + 6, c.height/2 - 6, 12, 6);
+ctx.fillRect(c.width/2 - 18, c.height/2 - 6, 12, 6);
+ctx.restore();
+});
+effects.forEach(ef => {
+ctx.save();
+ctx.font = 900 ${ef.size}px sans-serif;
+ctx.textAlign = 'center';
+ctx.fillStyle = ef.color;
+ctx.strokeStyle = '#000';
+ctx.lineWidth = 4;
+ctx.strokeText(ef.text, ef.x, ef.y);
+ctx.fillText(ef.text, ef.x, ef.y);
+ctx.restore();
+});
+ctx.restore();
+}
+function drawPlayer() {
+ctx.save();
+ctx.translate(player.x, player.y);
+if (player.poseTimer > 0) {
+if (player.poseDirection === -1) ctx.rotate(-0.35);
+if (player.poseDirection === 1) ctx.rotate(0.35);
+if (player.poseDirection === 2) ctx.scale(1.4, 1.4);
+}
+ctx.fillStyle = '#ffeb3b';
+ctx.beginPath();
+ctx.arc(0, 0, 20, 0, Math.PI * 2);
+ctx.fill();
+ctx.lineWidth = 3;
+ctx.strokeStyle = '#d32f2f';
+ctx.stroke();
+ctx.fillStyle = '#ffcc80';
+ctx.beginPath();
+ctx.arc(0, -14, 12, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#111';
+ctx.beginPath();
+ctx.arc(0, -26, 6, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#d32f2f';
+ctx.lineWidth = 5;
+ctx.lineCap = 'round';
+ctx.beginPath();
+if (player.poseTimer > 0 && player.poseDirection === 2) {
+ctx.moveTo(0, 0);
+ctx.lineTo(25, -30);
+ctx.moveTo(0, -5);
+ctx.lineTo(-22, -15);
+} else if (player.poseTimer > 0) {
+const d = player.poseDirection;
+ctx.moveTo(0, -5);
+ctx.lineTo(d * 25, -25);
+ctx.moveTo(0, -5);
+ctx.lineTo(-d * 20, 10);
+} else {
+ctx.moveTo(-18, -5);
+ctx.lineTo(18, -5);
+}
+ctx.stroke();
+ctx.restore();
+}
+function gameLoop() {
+update();
+draw();
+if (isPlaying) {
+requestAnimationFrame(gameLoop);
+}
+}
+function startGame() {
+startScreen.classList.add('hidden');
+gameoverScreen.classList.add('hidden');
+initGame();
+isPlaying = true;
+gameLoop();
+}
+function gameOver() {
+isPlaying = false;
+document.getElementById('final-score').textContent = score;
+document.getElementById('final-kicked').textContent = kickedCount;
+gameoverScreen.classList.remove('hidden');
+}
+canvas.addEventListener('pointerdown', (e) => {
+if (!isPlaying) return;
+const rect = canvas.getBoundingClientRect();
+const clickX = e.clientX - rect.left;
+if (clickX < rect.width / 2) {
+movePlayer(-1);
+} else {
+movePlayer(1);
+}
+});
+window.addEventListener('keydown', (e) => {
+if (!isPlaying) return;
+if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer(-1);
+if (e.key === 'ArrowRight' || e.key === 'd') movePlayer(1);
+if (e.key === ' ' || e.key === 'ArrowUp') triggerKick();
+});
+kickBtn.addEventListener('click', (e) => {
+e.stopPropagation();
+triggerKick();
+});
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('retry-btn').addEventListener('click', startGame);
+document.getElementById('share-btn').addEventListener('click', () => {
+const text = シャンシェンブーで車を避けて、ランヅーティーチョーで【${kickedCount}台】の車を吹っ飛ばした！（スコア: ${score}）\n#シャンシェンブー #ランヅーティーチョー;
+const url = encodeURIComponent(window.location.href);
+window.open(https://twitter.com{encodeURIComponent(text)}&url=${url}, '_blank');
+});
+initGame();
+draw();
+});
